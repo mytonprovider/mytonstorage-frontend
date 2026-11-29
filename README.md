@@ -14,7 +14,7 @@ browser.
 
 ## Usage
 
-Requires Node 22 and pnpm 11. The `task …` commands below also need [Task](https://taskfile.dev).
+Requires Node 22 and pnpm 11.
 
 1. Install dependencies:
 
@@ -131,67 +131,22 @@ docker build --target dist --output dist .
 Pass `VITE_API_URL`, `VITE_SITE_URL` and `VITE_TONCONNECT_MANIFEST_URL` with `--build-arg`, or these files keep
 the placeholders the container fills at start.
 
-### Docker Hub image
+### Published image
 
-1. Copy `.env.example` to `.env` — both `task image:build` and `docker compose` read it. Build-time overrides
-   are `VITE_API_URL`, `VITE_MTPO_URL`, `VITE_SITE_URL` and `VITE_TONCONNECT_MANIFEST_URL`; defaults are in the
-   table above.
+CI publishes every commit on `dev` and `master` as
+`ghcr.io/mytonprovider/mytonstorage-frontend:<first 7 characters of the commit>`. To run one for your own origin:
 
-2. Sign in to the registry:
-
-   ```bash
-   docker login
-   ```
-
-3. Build and push the image:
-
-   ```bash
-   FRONTEND_IMAGE=<user>/mytonstorage-frontend:latest task image:build:push
-   ```
-
-### Production layout (same VPS as mytonprovider)
-
-- **UI:** `mytonstorage.org` — this repo, `task hub:up` (container on `${PORT:-8082}`)
-- **API:** mytonstorage-backend — `task hub:up` in [mytonstorage-backend](https://github.com/mytonprovider/mytonstorage-backend) (`BACKEND_PORT`, default `:9092`)
-- **Gateway:** mytonstorage-gateway — `task hub:up` in [mytonstorage-gateway](https://github.com/mytonprovider/mytonstorage-gateway) (`:9093`)
-- **Provider catalog:** `VITE_MTPO_URL` points at `https://mytonprovider.org` (separate domain; CORS on provider)
-
-Host nginx on `mytonstorage.org` must proxy `/api/` to the backend, `/api/v1/gateway/` to the gateway, and `/` to the frontend container. Example for UI only (keep existing API/gateway blocks):
-
-```nginx
-location / {
-    proxy_pass http://127.0.0.1:8082;
-    proxy_set_header Host $host;
-    proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-}
+```bash
+docker run -d -p 8080:80 \
+  -e SITE_URL=https://example.com \
+  -e API_URL=https://example.com \
+  ghcr.io/mytonprovider/mytonstorage-frontend:<tag>
 ```
-
-On a VPS, pull and run the prebuilt image:
-
-1. Create the environment file:
-
-   ```bash
-   task hub:init
-   ```
-
-2. Set `FRONTEND_IMAGE` and `PORT` in `.env.hub`.
-
-3. Start the container:
-
-   ```bash
-   task hub:up
-   ```
-
-`task hub:ps` shows the container, `task hub:logs` follows its output, `task hub:down` stops it.
 
 ## Deployment
 
-Every push to `master`, and every pull request, runs lint, tests and build in CI.
-
-Deployment is self-hosted: pull `master` on the host and rebuild the container as shown in
-[Docker](#docker).
+Every pull request to `dev` or `master` runs lint, tests, build and an image build in CI. A push to `dev`
+publishes the image and deploys it to the dev site, a push to `master` to the main one.
 
 Static hosting on a separate domain — GitHub Pages included — does not work for this app. The backend
 sets its session cookie `SameSite=Strict`, serves no CORS headers, and ton-proof only accepts a signature
