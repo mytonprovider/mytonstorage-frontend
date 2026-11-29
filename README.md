@@ -109,18 +109,8 @@ to `.env` and set `PORT` and these variables there — compose reads `.env` on i
 An empty variable counts as unset. A value that is not an http(s) URL, or ends with a slash, stops the
 container at start. The catalog and toncenter keep their built-in defaults.
 
-By default the container is plain static hosting: it answers with the app and nothing else, so `/api` has
-to be served on the same origin by the proxy in front of it.
-
-An instance that has no backend of its own can borrow the production one. `staging.conf` proxies `/api`
-to `https://mytonstorage.org`, and a second compose file mounts it into nginx:
-
-```bash
-docker compose -f compose.yaml -f compose.staging.yaml up -d --build
-```
-
-Point `TONCONNECT_MANIFEST_URL` at the production manifest in that setup: the backend only accepts
-a ton-proof signed for its own domain.
+The container is plain static hosting: it answers with the app and nothing else, so `/api` has to be served
+on the same origin by the proxy in front of it.
 
 To only build the static files without Node or a running container:
 

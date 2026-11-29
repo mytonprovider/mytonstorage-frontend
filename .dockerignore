@@ -15,8 +15,6 @@ logs/
 .DS_Store
 Dockerfile
 compose.yaml
-staging.conf
-compose.staging.yaml
 README.md
 CLAUDE.md
 LICENSE
