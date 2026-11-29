@@ -2,10 +2,10 @@ services:
   app:
     build:
       context: .
-      args:
-        VITE_API_URL: ${VITE_API_URL:-}
-        VITE_SITE_URL: ${VITE_SITE_URL:-}
-        VITE_TONCONNECT_MANIFEST_URL: ${VITE_TONCONNECT_MANIFEST_URL:-}
+    environment:
+      SITE_URL: ${SITE_URL:-}
+      API_URL: ${API_URL:-}
+      TONCONNECT_MANIFEST_URL: ${TONCONNECT_MANIFEST_URL:-}
     restart: unless-stopped
     ports:
       - "${PORT:-8080}:80"

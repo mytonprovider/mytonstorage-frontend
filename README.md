@@ -96,10 +96,18 @@ To run a self-hosted instance (behind your own reverse proxy, for example) witho
 docker compose up -d --build
 ```
 
-The app is served on `${PORT}`, which falls back to `:8080`. Copy `.env.example` to `.env` and set `PORT`,
-`VITE_API_URL`, `VITE_SITE_URL` and `VITE_TONCONNECT_MANIFEST_URL` there — compose reads `.env` on its own.
-The catalog and toncenter keep their built-in defaults: the image leaves those two variables undefined, so
-an empty value cannot turn them into same-origin calls.
+The app is served on `${PORT}`, which falls back to `:8080`. One image serves any origin: the container reads
+three variables when it starts and writes them into `index.html` and the wallet manifest. Copy `.env.example`
+to `.env` and set `PORT` and these variables there — compose reads `.env` on its own.
+
+| Variable                  | Description                                              | Default                    |
+|---------------------------|----------------------------------------------------------|----------------------------|
+| `SITE_URL`                | Origin the app is served from, for manifest and previews | `https://mytonstorage.org` |
+| `API_URL`                 | Base URL of the mytonstorage backend                     | `https://mytonstorage.org` |
+| `TONCONNECT_MANIFEST_URL` | Manifest to advertise when not served from this origin   | built from `SITE_URL`      |
+
+An empty variable counts as unset. A value that is not an http(s) URL, or ends with a slash, stops the
+container at start. The catalog and toncenter keep their built-in defaults.
 
 By default the container is plain static hosting: it answers with the app and nothing else, so `/api` has
 to be served on the same origin by the proxy in front of it.
@@ -111,7 +119,7 @@ to `https://mytonstorage.org`, and a second compose file mounts it into nginx:
 docker compose -f compose.yaml -f compose.staging.yaml up -d --build
 ```
 
-Point `VITE_TONCONNECT_MANIFEST_URL` at the production manifest in that setup: the backend only accepts
+Point `TONCONNECT_MANIFEST_URL` at the production manifest in that setup: the backend only accepts
 a ton-proof signed for its own domain.
 
 To only build the static files without Node or a running container:
@@ -119,6 +127,9 @@ To only build the static files without Node or a running container:
 ```bash
 docker build --target dist --output dist .
 ```
+
+Pass `VITE_API_URL`, `VITE_SITE_URL` and `VITE_TONCONNECT_MANIFEST_URL` with `--build-arg`, or these files keep
+the placeholders the container fills at start.
 
 ### Docker Hub image
 
