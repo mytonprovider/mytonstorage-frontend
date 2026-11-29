@@ -3,15 +3,26 @@ name: CD
 on:
   push:
     branches:
+      - dev
       - master
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
-  deploy:
+  check:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: check
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
 
     steps:
       - name: Checkout
@@ -29,36 +40,37 @@ jobs:
 
       - name: Build and push image
         run: |
-          docker build \
-            --build-arg VITE_API_URL="https://mytonstorage.org" \
-            --build-arg VITE_SITE_URL="https://mytonstorage.org" \
-            --build-arg VITE_TONCONNECT_MANIFEST_URL="https://mytonstorage.org/tonconnect-manifest.json" \
-            -t "$IMAGE" .
+          docker build -t "$IMAGE" .
 
           docker push "$IMAGE"
 
-      - name: Check SSH key
-        env:
-          SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
-        run: |
-          printf '%s\n' "$SSH_KEY" > /tmp/deploy_key
-          chmod 600 /tmp/deploy_key
-          ssh-keygen -lf /tmp/deploy_key
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
 
+    steps:
       - name: Deploy to server
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.SERVER_HOST }}
-          username: deploy
-          key: ${{ secrets.SERVER_SSH_KEY }}
-          script: |
-            set -e
+        env:
+          SERVICE: ${{ github.ref_name == 'master' && 'mts-frontend' || 'mts-frontend-dev' }}
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          SERVER_KNOWN_HOSTS: ${{ secrets.SERVER_KNOWN_HOSTS }}
+        run: |
+          set -o pipefail
 
-            cd /opt/mytonstorage-frontend
+          tag=${GITHUB_SHA::7}
+          key="$RUNNER_TEMP/deploy_key"
+          known_hosts="$RUNNER_TEMP/known_hosts"
 
-            sed -i "s|^FRONTEND_IMAGE=.*|FRONTEND_IMAGE=${{ env.IMAGE }}|" .env.hub
+          (umask 077 && printf '%s\n' "$SERVER_SSH_KEY" > "$key" && printf '%s\n' "$SERVER_KNOWN_HOSTS" > "$known_hosts")
 
-            task hub:up
+          ssh -i "$key" \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o ConnectTimeout=30 \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$known_hosts" \
+            "deploy@$SERVER_HOST" "$SERVICE $tag" | tee "$RUNNER_TEMP/deploy.log"
 
-            sleep 3
-            [ "$(docker inspect -f '{{.Config.Image}} {{.State.Running}} {{.RestartCount}}' mytonstorage-frontend-frontend-1)" = "${{ env.IMAGE }} true 0" ]
+          [ "$(tail -n 1 "$RUNNER_TEMP/deploy.log")" = "deployed $SERVICE $tag" ]

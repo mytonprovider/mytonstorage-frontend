@@ -1,9 +1,9 @@
 name: CI
 
 on:
-  push:
-    branches: [dev]
   pull_request:
+    branches: [dev, master]
+  workflow_call:
 
 permissions:
   contents: read
@@ -28,3 +28,6 @@ jobs:
       - run: pnpm test
 
       - run: pnpm build
+
+      - if: github.event_name == 'pull_request'
+        run: docker build -t mytonstorage-frontend .
