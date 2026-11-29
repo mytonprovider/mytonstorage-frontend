@@ -65,6 +65,9 @@ const manifestOf = (siteUrl: string): string =>
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "")
   const siteUrl = env.VITE_SITE_URL || "https://mytonstorage.org"
+  const apiUrl = env.VITE_API_URL ?? "https://mytonstorage.org"
+  const manifestUrl =
+    env.VITE_TONCONNECT_MANIFEST_URL || (env.VITE_SITE_URL ? `${env.VITE_SITE_URL}/tonconnect-manifest.json` : "")
   const backendTarget = env.BACKEND_PROXY_TARGET || "https://mytonstorage.org"
   const catalogTarget = env.CATALOG_PROXY_TARGET || "https://mytonprovider.org"
   const toncenterTarget = env.TONCENTER_PROXY_TARGET || "https://toncenter.com"
@@ -95,6 +98,8 @@ export default defineConfig(({ mode }) => {
         transformIndexHtml: (html) =>
           html
             .replaceAll("%SITE_URL%", siteUrl)
+            .replaceAll("%API_URL%", apiUrl)
+            .replaceAll("%TONCONNECT_MANIFEST_URL%", manifestUrl)
             .replaceAll("%BG_LIGHT%", backgroundOf(":root {"))
             .replaceAll("%BG_DARK%", backgroundOf('[data-theme="dark"] {')),
       },

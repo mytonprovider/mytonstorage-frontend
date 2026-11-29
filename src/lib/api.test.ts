@@ -36,6 +36,28 @@ describe("ApiError", () => {
   })
 })
 
+describe("API_URL", () => {
+  const apiUrlOn = async (content: string | null) => {
+    vi.stubGlobal("document", {
+      querySelector: (selector: string) => (selector === 'meta[name="api-url"]' && content !== null ? { content } : null),
+    })
+    vi.resetModules()
+    return (await import("./api")).API_URL
+  }
+
+  it("takes the address the page carries, an empty one being the page's own origin", async () => {
+    expect(await apiUrlOn("https://dev.mytonstorage.org")).toBe("https://dev.mytonstorage.org")
+    expect(await apiUrlOn("")).toBe("")
+  })
+
+  it("falls back to the production backend when the page names none or there is no page", async () => {
+    expect(await apiUrlOn(null)).toBe("https://mytonstorage.org")
+    vi.unstubAllGlobals()
+    vi.resetModules()
+    expect((await import("./api")).API_URL).toBe("https://mytonstorage.org")
+  })
+})
+
 describe("sessionEnded", () => {
   it("reads the ended session off the response code, and nothing ended when the backend never answered", () => {
     expect(sessionEnded(new ApiError(401, "POST", "/api/v1/files/unpaid"))).toBe(true)

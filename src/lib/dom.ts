@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react"
 
+export const pageValue = (name: string): string | undefined =>
+  globalThis.document?.querySelector<HTMLMetaElement>(`meta[name="${name}"]`)?.content
+
 export const nearBottom = (box: Element, ahead: number): boolean =>
   box.scrollTop + box.clientHeight >= box.scrollHeight - ahead
 

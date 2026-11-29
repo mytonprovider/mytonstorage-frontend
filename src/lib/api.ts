@@ -8,10 +8,11 @@ import type {
   WalletTransaction,
 } from "@/types/contract"
 import type { Offers, ProviderDecline, ProviderOffer, UnpaidBags, UserBag } from "@/types/bag"
+import { pageValue } from "./dom"
 import { applyServerDate, nowSeconds, sleep } from "./format"
 import { asArray, asRecord } from "./json"
 
-export const API_URL = import.meta.env.VITE_API_URL ?? "https://mytonstorage.org"
+export const API_URL = pageValue("api-url") ?? "https://mytonstorage.org"
 const MTPO_URL = import.meta.env.VITE_MTPO_URL ?? "https://mytonprovider.org"
 
 export class ApiError extends Error {
