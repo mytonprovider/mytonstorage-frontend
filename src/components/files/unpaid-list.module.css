@@ -6,10 +6,6 @@
   composes: tableHeading from "../shared.module.css";
 }
 
-.card {
-  composes: cardAppear from "../shared.module.css";
-}
-
 .timer {
   font-variant-numeric: tabular-nums;
 }

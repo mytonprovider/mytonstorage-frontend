@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react"
+import type { ReactNode } from "react"
 import { CircleX, Loader, Pencil, TriangleAlert, Wallet } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Badge, CheckRatio, cx, DataActions, DataCell, DataLead, DataRow, GhostIcon, GhostValue, glyphClass, IconButton } from "@myton/ui"
@@ -191,7 +191,7 @@ export const ContractRow = ({ contract, index, openKind, active, busy, copied, v
       onOpen={onOpen}
       label={`${t("files.details")} ${fmt.shortKey(contract.address)}`}
       viewed={viewed}
-      style={{ "--card-index": index } as CSSProperties}
+      enter={index}
       className={cx(styles.card, openKind !== null && styles.cardOpen)}
     >
       <DataCell lead label={t("files.bagId")}>

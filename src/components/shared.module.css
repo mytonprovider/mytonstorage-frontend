@@ -123,15 +123,6 @@
   margin-top: var(--space-7);
 }
 
-@keyframes appear {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -145,17 +136,6 @@
 
 .fadeIn {
   animation: fade-in var(--dur-fast) ease-out;
-}
-
-.cardAppear {
-  animation: appear var(--dur-slow) ease-out backwards;
-  animation-delay: calc(var(--card-index, 0) * var(--dur-stagger));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cardAppear {
-    animation: none;
-  }
 }
 
 .starIcon {

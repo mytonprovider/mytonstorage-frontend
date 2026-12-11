@@ -67,7 +67,6 @@
 }
 
 .card {
-  composes: cardAppear from "../shared.module.css";
   min-height: var(--row-min);
 }
 

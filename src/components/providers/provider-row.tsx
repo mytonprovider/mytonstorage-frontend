@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties, type MouseEvent, type ReactNode } from "react"
+import { useRef, type MouseEvent, type ReactNode } from "react"
 import { Star } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import {
@@ -256,8 +256,8 @@ export const ProviderRow = ({
       viewed={viewed}
       data-fate={fate}
       data-ring={ring ?? (selected && conflict ? "yellow" : undefined)}
-      style={{ "--card-index": index } as CSSProperties}
-      className={cx(styles.card, fresh && shared.cardAppear, !quiet && selected && styles.cardSelected)}
+      enter={fresh ? index : undefined}
+      className={cx(styles.card, !quiet && selected && styles.cardSelected)}
     >
       {onToggle && (
         <span className={styles.pickCell}>

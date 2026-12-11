@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react"
+import { useState } from "react"
 import { FileClock } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import {
@@ -43,7 +43,7 @@ const BagRow = ({ bag, index, deadline, busy, copied, onCopy, onContinue, onAskR
   const tone = countdownTone(left)
 
   return (
-    <DataRow style={{ "--card-index": index % 10 } as CSSProperties} className={styles.card}>
+    <DataRow enter={index % 10}>
       <DataLead
         value={fmt.shortKey(bag.bag_id)}
         title={bag.bag_id}
